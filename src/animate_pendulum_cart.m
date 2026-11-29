@@ -3,6 +3,7 @@ function animate_pendulum_cart(t, q1, q2, u, params, varargin)
 %
 %   animate_pendulum_cart(t, q1, q2, u, params)
 %   animate_pendulum_cart(..., 'q1_ref', r1, 'q2_ref', r2, 'FPS', 30, 'VideoName', 'out.mp4')
+%   animate_pendulum_cart(..., 'model', 3, 'Controller', 'LQR + integral + observer')
 %
 %   INPUTS
 %     t       : time vector, any sampling (ode45 or Simulink "To Workspace")  [s]
@@ -17,6 +18,9 @@ function animate_pendulum_cart(t, q1, q2, u, params, varargin)
 %     'FPS'       : playback / export frame rate (default 30)
 %     'VideoName' : if given, the animation is saved to this .mp4 file
 %     'ShowLive'  : false hides the figure while exporting a video (default true)
+%     'model'     : 1 linear, 2 nonlinear (Simulink blocks),
+%                   3 nonlinear (MATLAB Function)  (default 1)
+%     'Controller': controller name shown in the title (default '', not shown)
 %
 %   KINEMATICS
 %     x_wheel    = q1
@@ -31,13 +35,28 @@ function animate_pendulum_cart(t, q1, q2, u, params, varargin)
     addParameter(p, 'q1_ref', []);
     addParameter(p, 'q2_ref', []);
     addParameter(p, 'ShowLive', true);
-    addParameter(p, 'model', 1)
+    addParameter(p, 'model', 1);
+    addParameter(p, 'Controller', '');
     parse(p, varargin{:});
     videoName = p.Results.VideoName;
     fps       = p.Results.FPS;
     showLive  = p.Results.ShowLive;
     saveVideo = ~isempty(videoName);
-    model = p.Results.model;
+    model     = p.Results.model;
+    ctrlName  = char(p.Results.Controller);
+
+    % Fixed part of the figure title: model | controller
+    modelNames = {'Linear model', 'Nonlinear model (Simulink blocks)', ...
+                  'Nonlinear model (MATLAB Function)'};
+    if any(model == 1:3)
+        modelName = modelNames{model};
+    else
+        modelName = sprintf('Model %d', model);
+    end
+    titleInfo = modelName;
+    if ~isempty(ctrlName)
+        titleInfo = [titleInfo '  |  ' ctrlName];
+    end
 
     l = params.l;
     R = params.CartRadius;
@@ -109,11 +128,10 @@ function animate_pendulum_cart(t, q1, q2, u, params, varargin)
     xlim(ax, [q1U(1) - viewWidth/2, q1U(1) + viewWidth/2]);
     ylim(ax, [-2*R, l + R]);
     xlabel(ax, 'x [m]'); ylabel(ax, 'y [m]');
-    if model == 1
-        hTitle = title(ax, 't = 0.00 s | linear mdl');
-    else
-        hTitle = title(ax, 't = 0.00 s | nonlinear mdl');
-    end
+
+    % Big title over the whole figure, updated every frame
+    hTitle = sgtitle(fig, sprintf('%s  |  t = %5.2f s', titleInfo, tU(1)), ...
+                     'FontSize', 10, 'FontWeight', 'bold');
 
     groundMargin = 5;
     plot(ax, [min(q1U) - groundMargin, max(q1U) + groundMargin], [-0.02 -0.02], ...
@@ -199,11 +217,7 @@ function animate_pendulum_cart(t, q1, q2, u, params, varargin)
         if ref1, addpoints(q1_ref_line, tU(k), q1_refU(k)); end
         if ref2, addpoints(q2_ref_line, tU(k), q2_refU(k)); end
         
-        if model == 1
-            set(hTitle, 'String', sprintf('t = %.2f s | linear mdl', tU(k)));
-        else
-            set(hTitle, 'String', sprintf('t = %.2f s | nonlinear mdl', tU(k)));
-        end
+        hTitle.String = sprintf('%s  |  t = %5.2f s', titleInfo, tU(k));
 
         if saveVideo
             drawnow;                                    % full draw so getframe captures this frame

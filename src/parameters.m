@@ -8,6 +8,9 @@ params.k2 = 0.01; % Pendulum friction coefficient
 params.CartRadius = 0.3; % Cart wheel radius
 params.IC = [0, deg2rad(10), 0, 0]; % Initial conditions
 
-
-
+% Controller comparison table: created once, kept across sections
+if ~exist('ctrl_names', 'var')
+    ctrl_names   = {};
+    ctrl_metrics = [];
+end
 
