@@ -23,17 +23,23 @@ This report models and controls a single\-wheel inverted pendulum (Segway type):
  
 &emsp;[1. Model of the system](#1-model-of-the-system)
  
-&emsp;&emsp;[2. Model linearization](#2-model-linearization)
+&emsp;[2. Model linearization](#2-model-linearization)
  
-&emsp;&emsp;[3. Simulink Model of the system](#3-simulink-model-of-the-system)
+&emsp;[3. Simulink Model of the system](#3-simulink-model-of-the-system)
  
-&emsp;&emsp;&emsp;[3.1 Model validation](#3-1-model-validation)
+&emsp;&emsp;[3.1 Model validation](#3-1-model-validation)
  
-&emsp;&emsp;[4. System analysis](#4-system-analysis)
+&emsp;&emsp;&emsp;[**3.1.1 Open\-loop fall test**](#-textbf-3-1-1-open-loop-fall-test-)
  
-&emsp;&emsp;&emsp;[4.1 Stability](#4-1-stability)
+&emsp;&emsp;&emsp;[**3.1.2 linear vs nonlinear at small angle**](#-textbf-3-1-2-linear-vs-nonlinear-at-small-angle-)
  
-&emsp;&emsp;&emsp;[4.2 Controllability and observability](#4-2-controllability-and-observability)
+&emsp;&emsp;&emsp;[**3.1.3 Linear model (variant 1) vs block model (variant 2) vs MATLAB Function (variant 3)**](#-textbf-3-1-3-linear-model-variant-1-vs-block-model-variant-2-vs-matlab-function-variant-3-)
+ 
+&emsp;[4. System analysis](#4-system-analysis)
+ 
+&emsp;&emsp;[4.1 Stability](#4-1-stability)
+ 
+&emsp;&emsp;[4.2 Controllability and observability](#4-2-controllability-and-observability)
  
 &emsp;[5.Control](#5-control)
  
@@ -69,7 +75,7 @@ The system has 2 degrees of freedom q1 and q2.
 
 Considering the (x,y) frame the position of the masses are given as 
 
- $$ \left\lbrace \begin{array}{ll} \vec{{\mathrm{O}\mathrm{M}} }  & =q_1 \vec{x} \newline \vec{{\mathrm{O}\mathrm{m}}}  & =\left(q_1 -l\sin \left(q_2 \right)\right)\vec{x} +l\cos \left(q_2 \right)\vec{y}  \end{array}\right. $$ 
+ $$ \left\lbrace \begin{array}{ll} \vec{{\mathrm{O}\mathrm{M}}}  & =q_1 \vec{x} \newline \vec{{\mathrm{O}\mathrm{m}}}  & =\left(q_1 -l\sin \left(q_2 \right)\right)\vec{x} +l\cos \left(q_2 \right)\vec{y}  \end{array}\right. $$ 
 
 
 The velocities are:
@@ -124,7 +130,7 @@ The model of the system is given as
 
  $$ \left\lbrace \begin{array}{ll} \left(M+m\right)\ddot{q_1 } -ml\ddot{q_2 } \cos \left(q_2 \right)+ml{\dot{q_2 } }^2 \sin \left(q_2 \right)+k_1 \dot{q_1 }  & =u\newline -ml\ddot{q_1 } \cos \left(q_2 \right)+ml^{2} \ddot{q_2 } -mgl\sin \left(q_2 \right)+k_2 \dot{q_2 }  & =0 \end{array}\right. $$ 
 
-## 2. Model linearization
+# 2. Model linearization
 
  
 
@@ -159,7 +165,7 @@ ctrl_names = {};
 ctrl_metrics = [];
 ```
 
-## 3. Simulink Model of the system
+# 3. Simulink Model of the system
 
 The following values will taken for the system parameters
 
@@ -220,7 +226,7 @@ Model Properties
 
 
 
-### 3.1 Model validation
+## 3.1 Model validation
 
 The nonlinear model is implemented in two ways. A block diagram of the Lagrange equations creates an algebraic loop, because *¨q*1 requires *¨q*2 and vice versa. The second implementation removes the loop by solving the mass\-matrix form in a MATLAB Function block (src/pendulum\_cart\_nl.m)
 
@@ -230,7 +236,7 @@ The nonlinear model is implemented in two ways. A block diagram of the Lagrange 
 
 Three checks are made: an open\-loop fall test, a small\-angle comparison with the linear model, and a comparison of the three plant models in closed loop with the PID of section 5.1.
 
--  **Open\-loop fall test**  
+### **3.1.1 Open\-loop fall test** 
 ```matlab
 run("parameters.m")
 x0 = [0; deg2rad(0.5); 0; 0];
@@ -248,7 +254,7 @@ plot(t, rad2deg(x(:,2))); grid on; xlabel('t [s]'); ylabel('q_2 [deg]')
 Released at 0.5° with u = 0, the pendulum stays near the top for about 1 s, then falls and oscillates around the hanging position (±180°) with an amplitude that slowly decreases because of the pivot friction k₂. The model reproduces the expected physical behaviour.
 
 
--  **linear vs nonlinear at small angle** 
+### **3.1.2 linear vs nonlinear at small angle**
 ```matlab
 
 plant = syst_repr_generator(params, 'q2');
@@ -276,7 +282,7 @@ relErr = 6.6129e-04
 Over the first 0.8 s, the linear and nonlinear responses overlap: the relative error at t = 0.8 s is 0.066%.
 
 
--  **Linear model (variant 1) vs block model (variant 2) vs MATLAB Function (variant 3)** 
+### **3.1.3 Linear model (variant 1) vs block model (variant 2) vs MATLAB Function (variant 3)**
 ```matlab
 run("parameters.m")
 plant_ss = syst_repr_generator(params, 'q2');
@@ -295,6 +301,8 @@ end
 ```
 
 ```matlabTextOutput
+Model 'pendulum_linear' was exported from R2026b to R2024b. To find blocks that were removed during the export operation, click here. Save the model to remove this notification.
+Model 'pendulum_nonlinear' was exported from R2026b to R2024b. To find blocks that were removed during the export operation, click here. Save the model to remove this notification.
 Warning: Model 'mdl_with_PID' contains 1 algebraic loops. 
 Suggested Actions:
     • Highlight and view information about the algebraic loops in the model using the Simulink.BlockDiagram.getAlgebraicLoops function. - Open
@@ -312,6 +320,7 @@ mdl_with_PID/Variant Subsystem plant/Non-linear model/Subsystem Reference/Gain8
 mdl_with_PID/Variant Subsystem plant/Non-linear model/Subsystem Reference/Divide
 mdl_with_PID/Variant Subsystem plant/Non-linear model/Subsystem Reference/Gain9
 mdl_with_PID/Variant Subsystem plant/Non-linear model/Subsystem Reference/Sum (algebraic variable)
+Model 'pendulum_nonlinear_matlab' was exported from R2026b to R2024b. To find blocks that were removed during the export operation, click here. Save the model to remove this notification.
 ```
 
 ```matlab
@@ -341,11 +350,11 @@ legend; xlabel('t [s]'); ylabel('q_2 [deg]')
 
 The nonlinear model was implemented twice: as a Simulink block diagram and as a MATLAB Function solving the mass\-matrix form of the Lagrange equations. Under the same PID scenario (q₂₀ = 1°, step to −10°), the two implementations differ by at most 0.019° over 10 s, which confirms both. The linear model differs from them by at most 0.66°, about 4% of the 17° peak, consistent with the small\-angle approximation at that amplitude.
 
-## 4. System analysis
+# 4. System analysis
 
  
 
-### 4.1 Stability
+## 4.1 Stability
 ```matlab
 run("parameters.m")
 [plant_ss, plant_tf, plant_zpk] = syst_repr_generator(params, 'q2');
@@ -420,7 +429,7 @@ A proportional controller alone cannot stabilize the system. The transfer functi
 
 
 
-### 4.2 Controllability and observability
+## 4.2 Controllability and observability
 ```matlab
 run("parameters.m")
 [plant_ss_q1] = syst_repr_generator(params,'q1');
@@ -589,6 +598,13 @@ k_scale = 1;
 input_select = plant_ss.C(1:2);
 refs = {'q1_ref', 'q2_ref'};
 sim('models/mdl_with_State_Feedback.slx');
+```
+
+```matlabTextOutput
+Model 'mdl_with_State_Feedback' was exported from R2026b to R2024b. To find blocks that were removed during the export operation, click here. Save the model to remove this notification.
+```
+
+```matlab
 X = states_from_log(x);              
 animate_pendulum_cart(x.Time, X(:,1), X(:,2), u.Data, ...
     params, 'fps', 20, ...
@@ -713,7 +729,8 @@ animate_pendulum_cart(x.Time, X(:,1), X(:,2), u.Data, ...
 
 ```matlab
 m = control_metrics(x.Time, X, squeeze(u.Data), 5, 15, -5);
-ctrl_names{end+1} = 'Pole placement';  ctrl_metrics(end+1,:) = [m.settling, m.undershoot, m.maxq2, m.maxu];
+ctrl_names{end+1} = 'Pole placement';  
+ctrl_metrics(end+1,:) = [m.settling, m.undershoot, m.maxq2, m.maxu];
 ```
 
 
@@ -770,7 +787,7 @@ k_scale = Inf
 
 ## 5.3 LQR state feedback
 
-LQR chooses K by minimizing $J=\int \left({\mathrm{x}\mathrm{T}\mathrm{Q}\mathrm{x}}+{\mathrm{R}\mathrm{u}2}\right){\mathrm{d}\mathrm{t}}$ instead of placing the poles by hand. With $Q=I$ and $R=0\ldotp 1$ , deviations of the states cost more than the force, but the force is not free, which limits the peaks seen with pole placement.
+LQR chooses K by minimizing $J=\int \left(x^T Qx+Ru^2 \right)\mathrm{dt}$ instead of placing the poles by hand. With $Q=I$ and $R=0\ldotp 1$ , deviations of the states cost more than the force, but the force is not free, which limits the peaks seen with pole placement.
 
 ```matlab
 run("parameters.m")
@@ -821,9 +838,9 @@ animate_pendulum_cart(x.Time, X(:,1), X(:,2), u.Data, ...
 Compared with pole placement, LQR keeps the force within $\pm 15\ldotp 75N$ (instead of $61\ldotp 92N$ ) and the pendulum within $\pm 14\ldotp 42°$ (instead of 34.79°), at the cost of a slower move: settling time 4.77 s instead of 2.75 s.
 
 ```matlab
-
 m = control_metrics(x.Time, X, squeeze(u.Data), 5, 15, -5);
-ctrl_names{end+1} = 'LQR';  ctrl_metrics(end+1,:) = [m.settling, m.undershoot, m.maxq2, m.maxu];
+ctrl_names{end+1} = 'LQR';  
+ctrl_metrics(end+1,:) = [m.settling, m.undershoot, m.maxq2, m.maxu];
 ```
 
 
@@ -874,7 +891,8 @@ animate_pendulum_cart(x.Time, X(:,1), X(:,2), u.Data, ...
 
 ```matlab
 m = control_metrics(x.Time, X, squeeze(u.Data), 5, 15, -5);
-ctrl_names{end+1} = 'Pole placement + observer';  ctrl_metrics(end+1,:) = [m.settling, m.undershoot, m.maxq2, m.maxu];
+ctrl_names{end+1} = 'Pole placement + observer';  
+ctrl_metrics(end+1,:) = [m.settling, m.undershoot, m.maxq2, m.maxu];
 
 Xo = states_from_log(xo); 
 clf("reset")
@@ -941,13 +959,20 @@ input_select = [0,1];
 q2_f = deg2rad(2);
 refs = {"q1_ref", "q2_ref"};
 sim('models/mdl_with_State_Feedback_integral.slx');
+```
+
+```matlabTextOutput
+Model 'mdl_with_State_Feedback_integral' was exported from R2026b to R2024b. To find blocks that were removed during the export operation, click here. Save the model to remove this notification.
+```
+
+```matlab
 
 X = states_from_log(x);              
 animate_pendulum_cart(x.Time, X(:,1), X(:,2), u.Data, ...
     params, 'fps', 30, ...
     string(refs(input_select==1)), ...
     ref.Data*input_select', 'model', model, ...
-    'Controller', 'LQR + integral + observer');
+    'Controller', 'LQR + integral');
 ```
 
 ![figure_14.png](report_media/figure_14.png)
@@ -1005,6 +1030,13 @@ input_select = plant_ss.C(1:2);
 q2_f = deg2rad(10);
 refs = {"q1_ref", "q2_ref"};
 sim('models/mdl_with_State_Feedback_integral_and_observer.slx')
+```
+
+```matlabTextOutput
+Model 'mdl_with_State_Feedback_integral_and_observer' was exported from R2026b to R2024b. To find blocks that were removed during the export operation, click here. Save the model to remove this notification.
+```
+
+```matlab
 
 X = states_from_log(x);              
 animate_pendulum_cart(x.Time, X(:,1), X(:,2), u.Data, ...
@@ -1023,8 +1055,8 @@ The wheel reaches each position without steady-state error, and the motion is th
 
 ```matlab
 m = control_metrics(x.Time, X, squeeze(u.Data), 5, 15, -5);
-ctrl_names{end+1} = 'LQR + integral (q_1) + observer';  ctrl_metrics(end+1,:) = [m.settling, m.undershoot, m.maxq2, m.maxu];
-
+ctrl_names{end+1} = 'LQR + integral (q_1) + observer';  
+ctrl_metrics(end+1,:) = [m.settling, m.undershoot, m.maxq2, m.maxu];
 ```
 
 ## 5.6 Sliding mode control
@@ -1089,6 +1121,13 @@ Tsim = 20;
 Ts=1e-4;
 model = 3; % 1 : linear model       2: non linear model    3: Matlab fct non linear model
 sim('models/mdl_with_SMC.slx');
+```
+
+```matlabTextOutput
+Model 'mdl_with_SMC' was exported from R2026b to R2024b. To find blocks that were removed during the export operation, click here. Save the model to remove this notification.
+```
+
+```matlab
 refs = {'q1_ref', 'q2_ref'};
 
 X = states_from_log(x);              
